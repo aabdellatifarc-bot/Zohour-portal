@@ -44,7 +44,8 @@ input:disabled{opacity:.7}
 .stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
 .stats b{display:block;font-size:22px}
 .branch-card{max-width:520px;margin:10vh auto!important;text-align:center}.branch-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}.branch-choice{min-height:64px;font-size:19px}.branch-bar{justify-content:space-between;align-items:center;margin:0 0 10px}.branch-bar .btn{flex:0 0 auto}
-@media(max-width:600px){.branch-card{margin:8vh 12px!important}.branch-options{grid-template-columns:1fr}.branch-choice{min-height:56px}}
+.action-icon{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:middle}.icon-label{display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
+@media(max-width:600px){.branch-card{margin:8vh 12px!important}.branch-options{grid-template-columns:1fr}.branch-choice{min-height:56px}.capture-actions>label.icon-label{flex:1 1 100%;width:100%;min-height:48px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -57,14 +58,14 @@ input:disabled{opacity:.7}
 
 <section id="t-add">
   <div class="card">
-    <div class="row">
-      <label class="btn" style="margin:0">📷 صوّر الإيصال<input id="file" type="file" accept="image/*" capture="environment" multiple hidden></label>
-      <label class="btn s" style="margin:0">🖼️ اختر إيصال أو عدة إيصالات<input id="file2" type="file" accept="image/*" multiple hidden></label>
+    <div class="row capture-actions">
+      <label class="btn icon-label" style="margin:0"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر الإيصال<input id="file" type="file" accept="image/*" capture="environment" multiple hidden></label>
+      <label class="btn s icon-label" style="margin:0"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>اختر إيصال أو عدة إيصالات<input id="file2" type="file" accept="image/*" multiple hidden></label>
       <span id="scanmsg" class="msg" style="margin:0;flex-basis:100%">صوّر الإيصال أو املأ البيانات يدوياً</span>
     </div>
   </div>
   <details class="card" id="aiset">
-    <summary style="cursor:pointer">⚙ قراءة الإيصال بالذكاء الاصطناعي (أدق في العربي) - اختياري</summary>
+    <summary style="cursor:pointer"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg> قراءة الإيصال بالذكاء الاصطناعي (أدق في العربي) - اختياري</summary>
     <div class="msg"><b>مجاني (Google Gemini):</b> افتح aistudio.google.com/app/apikey بحساب Google، وادوس Create API key، وانسخ المفتاح وحطه تحت. بدون دفع، لكن فيه حد يومي. وجوجل ممكن تستخدم الصور في تحسين منتجاتها في الخطة المجانية.</div>
     <label>مفتاح Gemini (مجاني)</label><input id="gemkey" type="password" autocomplete="off" placeholder="AIza..." dir="ltr">
     <div class="row" style="margin:8px 0"><button class="btn s" id="gemsave">حفظ</button><button class="btn s" id="gemtest">اختبار Gemini</button><button class="btn d" id="gemdel">مسح</button><span class="msg" id="gemmsg" style="margin:0"></span></div>
@@ -95,7 +96,7 @@ input:disabled{opacity:.7}
   <div class="card"><label for="list-month">عرض اشتراكات شهر</label><input id="list-month" type="month"><div class="msg">الإيصالات تظهر حسب شهر بداية الاشتراك المكتوبة في الإيصال.</div></div>
   <div class="stats"><div><b id="n-ok">0</b><span class="mu">نشط</span></div><div><b id="n-soon">0</b><span class="mu">ينتهي قريباً</span></div><div><b id="n-exp">0</b><span class="mu">منتهي</span></div></div>
   <div class="card"><label>بحث</label><input id="q" placeholder="اسم أو رقم إيصال أو عضوية أو تليفون"></div>
-  <div class="row" style="margin-bottom:12px"><button class="btn" id="pdf">⬇ تحميل الاشتراكات PDF</button><button class="btn s" id="excel">⬇ تحميل Excel</button><span class="msg" id="pdfmsg" style="margin:0"></span></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn icon-label" id="pdf"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>تحميل الاشتراكات PDF</button><button class="btn s icon-label" id="excel"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>تحميل Excel</button><span class="msg" id="pdfmsg" style="margin:0"></span></div>
   <div class="card" id="list"></div>
   <div class="card">
     <b>نسخة احتياطية / نقل البيانات</b>
@@ -113,23 +114,22 @@ input:disabled{opacity:.7}
 <script>
 const $=id=>document.getElementById(id);
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
-const FIRST_SUBSCRIPTION_MONTH="2026-11";
+const FIRST_SUBSCRIPTION_MONTH="2026-12",LAST_SUBSCRIPTION_MONTH="2030-12";
 let subs=[],activeBranch=null;
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const currentMonth=()=>fmt(new Date()).slice(0,7);
-const latestSelectableMonth=()=>{const d=new Date();if(d.getDate()>=20){d.setDate(1);d.setMonth(d.getMonth()+1)}return fmt(d).slice(0,7)};
-function updateMonthBounds(){const input=$("list-month");input.min=FIRST_SUBSCRIPTION_MONTH;input.max=latestSelectableMonth();if(input.value&&input.value<FIRST_SUBSCRIPTION_MONTH)input.value=FIRST_SUBSCRIPTION_MONTH;else if(input.value&&input.value>input.max)input.value=input.max}
+function updateMonthBounds(){const input=$("list-month");input.min=FIRST_SUBSCRIPTION_MONTH;input.max=LAST_SUBSCRIPTION_MONTH;if(input.value&&input.value<FIRST_SUBSCRIPTION_MONTH)input.value=FIRST_SUBSCRIPTION_MONTH;else if(input.value&&input.value>LAST_SUBSCRIPTION_MONTH)input.value=LAST_SUBSCRIPTION_MONTH}
 const selectedMonth=()=>$("list-month").value||currentMonth();
 const selectedMonthRows=()=>subs.filter(s=>(s.start||s.paid||"").slice(0,7)===selectedMonth());
-updateMonthBounds();$("list-month").value=currentMonth();
+updateMonthBounds();$("list-month").value=currentMonth()<FIRST_SUBSCRIPTION_MONTH?FIRST_SUBSCRIPTION_MONTH:currentMonth()>LAST_SUBSCRIPTION_MONTH?LAST_SUBSCRIPTION_MONTH:currentMonth();
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return fmt(d)}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-8",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-9",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
