@@ -43,39 +43,6 @@ input:disabled{opacity:.7}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
 .stats b{display:block;font-size:22px}
-@media (max-width:600px){
-  body{font-size:14px;min-width:320px}
-  main{padding:10px}
-  #loginMain .card{max-width:none!important;margin:8vh auto!important}
-  h1{font-size:18px;line-height:1.35}
-  .brand{gap:8px}
-  .brand img{width:48px;height:48px;object-fit:contain}
-  nav{gap:4px;padding:5px 0;margin-bottom:10px}
-  nav button{padding:9px 3px;font-size:13px;min-height:44px;line-height:1.2}
-  .card{padding:11px;border-radius:10px}
-  .g{grid-template-columns:1fr;gap:2px}
-  .date-fields{grid-template-columns:1fr;gap:2px;margin-top:6px}
-  input[type="date"]{width:100%;min-width:0}
-  .month-card{padding:12px}
-  .month-picker{grid-template-columns:46px minmax(0,1fr) 46px;gap:6px}
-  input,select{font-size:16px;min-height:44px}
-  .btn{min-height:44px;padding:10px 12px}
-  .row>.btn,.row>label.btn{flex:1 1 100%;text-align:center}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .stats div{padding:8px}
-  .stats b{font-size:20px}
-  .it{flex-direction:column;align-items:stretch;gap:6px}
-  .it>div:last-child{width:100%;display:flex;align-items:center;justify-content:space-between}
-  .it .mu{overflow-wrap:anywhere}
-  #logout{flex:0 0 auto}
-}
-
-.date-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--bd);margin-top:8px;padding-top:4px}
-.date-fields>div{min-width:0}
-input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;display:block}
-.month-picker{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
-.month-picker select{width:100%;min-width:0;text-align:center;font-weight:600}
-.month-step{height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:24px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -110,7 +77,9 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
       <div><label>رقم التليفون</label><input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
       <div><label>المبلغ</label><input id="amt" disabled></div>
       <div><label>المواليد (سنة الميلاد)</label><input id="by" type="number" inputmode="numeric" min="1990" max="2035" placeholder="مثال: 2012"></div>
-      <div class="date-fields"><div><label>تاريخ الدفع</label><input id="pdate" type="date"></div><div><label>بداية الاشتراك</label><input id="startd" type="date"></div><div><label>تاريخ انتهاء الاشتراك</label><input id="endd" type="date"></div></div>
+      <div><label>تاريخ الدفع</label><input id="pdate" type="date"></div>
+      <div><label>بداية الاشتراك</label><input id="startd" type="date"></div>
+      <div><label>تاريخ انتهاء الاشتراك</label><input id="endd" type="date"></div>
     </div>
     <div class="msg" id="endinfo">اشتراك شهري · كرة قدم. تاريخ الانتهاء بيتحسب بعد شهر من الدفع، أو بيتاخد من الإيصال لو مكتوب عليه، وتقدر تعدله.</div>
     <div class="row"><button class="btn" id="save">تأكيد وحفظ</button><button class="btn s" id="clear">مسح</button></div>
@@ -119,7 +88,7 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
 </section>
 
 <section id="t-list" class="hide">
-  <div class="card month-card"><label for="list-month">عرض اشتراكات شهر</label><div class="month-picker"><button class="month-step" id="month-prev" type="button" aria-label="الشهر السابق">‹</button><select id="list-month" aria-label="الشهر المطلوب"></select><button class="month-step" id="month-next" type="button" aria-label="الشهر التالي">›</button></div><div class="msg">الإيصالات تظهر حسب شهر بداية الاشتراك المكتوبة في الإيصال.</div></div>
+  <div class="card"><label for="list-month">عرض اشتراكات شهر</label><input id="list-month" type="month"><div class="msg">الإيصالات تظهر حسب شهر بداية الاشتراك المكتوبة في الإيصال.</div></div>
   <div class="stats"><div><b id="n-ok">0</b><span class="mu">نشط</span></div><div><b id="n-soon">0</b><span class="mu">ينتهي قريباً</span></div><div><b id="n-exp">0</b><span class="mu">منتهي</span></div></div>
   <div class="card"><label>بحث</label><input id="q" placeholder="اسم أو رقم إيصال أو عضوية أو تليفون"></div>
   <div class="row" style="margin-bottom:12px"><button class="btn" id="pdf">⬇ تحميل الاشتراكات PDF</button><button class="btn s" id="excel">⬇ تحميل Excel</button><span class="msg" id="pdfmsg" style="margin:0"></span></div>
@@ -140,28 +109,23 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
 <script>
 const $=id=>document.getElementById(id);
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
+const FIRST_SUBSCRIPTION_MONTH="2026-11";
 let subs=[];
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const currentMonth=()=>fmt(new Date()).slice(0,7);
+const latestSelectableMonth=()=>{const d=new Date();if(d.getDate()>=20){d.setDate(1);d.setMonth(d.getMonth()+1)}return fmt(d).slice(0,7)};
+function updateMonthBounds(){const input=$("list-month");input.min=FIRST_SUBSCRIPTION_MONTH;input.max=latestSelectableMonth();if(input.value&&input.value<FIRST_SUBSCRIPTION_MONTH)input.value=FIRST_SUBSCRIPTION_MONTH;else if(input.value&&input.value>input.max)input.value=input.max}
 const selectedMonth=()=>$("list-month").value||currentMonth();
 const selectedMonthRows=()=>subs.filter(s=>(s.start||s.paid||"").slice(0,7)===selectedMonth());
-const listMonth=$("list-month"),monthLabel=new Intl.DateTimeFormat("ar-EG",{month:"long",year:"numeric",timeZone:"UTC"});
-const monthFloor="2026-11",monthCeiling=addM(currentMonth()+"-01",2).slice(0,7);
-for(let value=monthFloor;value<=monthCeiling;value=addM(value+"-01",1).slice(0,7)){const[y,m]=value.split("-").map(Number),option=document.createElement("option");option.value=value;option.textContent=monthLabel.format(new Date(Date.UTC(y,m-1,1)));listMonth.appendChild(option)}
-listMonth.value=currentMonth()<monthFloor?monthFloor:currentMonth();
-const syncMonthButtons=()=>{$("month-prev").disabled=listMonth.selectedIndex<=0;$("month-next").disabled=listMonth.selectedIndex>=listMonth.options.length-1};
-$("month-prev").onclick=()=>{if(listMonth.selectedIndex>0)listMonth.selectedIndex--;syncMonthButtons();render()};
-$("month-next").onclick=()=>{if(listMonth.selectedIndex<listMonth.options.length-1)listMonth.selectedIndex++;syncMonthButtons();render()};
-listMonth.addEventListener("change",()=>{syncMonthButtons();render()});
- syncMonthButtons();
+updateMonthBounds();$("list-month").value=currentMonth();
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return fmt(d)}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-13",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-7",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -431,7 +395,9 @@ function render(){
   [...new Set(subs.map(s=>s.name))].sort().forEach(n=>{const o=document.createElement("option");o.value=n;dl.append(o)});
 }
 $("q").addEventListener("input",render);
-
+$("list-month").addEventListener("focus",updateMonthBounds);
+$("list-month").addEventListener("change",()=>{updateMonthBounds();render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateMonthBounds()});
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
   const k=b.dataset.copy,t=subs.filter(s=>status(s)===k).sort((a,b)=>a.end<b.end?-1:1).map(s=>s.name+" - "+s.end).join("\n");
   if(!t)return;
