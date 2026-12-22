@@ -116,7 +116,8 @@ function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.ge
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const PORTAL_BUILD="2026-12-22-2",BUILD_KEY="zohour_portal_build";
+const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
+const PORTAL_BUILD="2026-12-22-3",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -369,7 +370,7 @@ function item(s,del){
 }
 const matches=s=>{const q=$("q").value.trim().toLowerCase();return !q||(s.name+" "+s.rno+" "+(s.by||"")+" "+(s.mem||"")+" "+(s.phone||"")).toLowerCase().includes(q)};
 function render(){
-  const all=subs.slice().sort((a,b)=>a.end<b.end?-1:1);
+  const all=subs.slice().sort((a,b)=>birthNum(b)-birthNum(a)||(a.end<b.end?-1:a.end>b.end?1:0));
   const c={ok:0,soon:0,exp:0};all.forEach(s=>c[status(s)]++);
   $("n-ok").textContent=c.ok;$("n-soon").textContent=c.soon;$("n-exp").textContent=c.exp;
   const L=$("list");L.replaceChildren();
@@ -379,7 +380,7 @@ function render(){
   const counts=new Map();subs.forEach(s=>{const k=String(s.mem||"").trim();if(k)counts.set(k,(counts.get(k)||0)+1)});
   const years=new Map();subs.forEach(s=>{const k=s.by||"غير محدد";years.set(k,(years.get(k)||0)+1)});
   $("stat-count").textContent=subs.length;$("stat-money").textContent=subs.reduce((n,s)=>n+(+s.amount||AMOUNT),0).toLocaleString("ar-EG");$("stat-double").textContent=[...counts.values()].filter(n=>n===2).length;$("stat-triple").textContent=[...counts.values()].filter(n=>n===3).length;
-  const bs=$("birthstats");bs.replaceChildren();[...years.entries()].sort((a,b)=>a[0]==="غير محدد"?1:b[0]==="غير محدد"?-1:+a[0]- +b[0]).forEach(([y,n])=>bs.append(el("div","it",(y==="غير محدد"?y:"مواليد "+y)+" · "+n+" اشتراك")));if(!years.size)bs.append(el("div","mu","لا توجد بيانات"));
+  const bs=$("birthstats");bs.replaceChildren();[...years.entries()].sort((a,b)=>a[0]==="غير محدد"?1:b[0]==="غير محدد"?-1:+b[0]- +a[0]).forEach(([y,n])=>bs.append(el("div","it",(y==="غير محدد"?y:"مواليد "+y)+" · "+n+" اشتراك")));if(!years.size)bs.append(el("div","mu","لا توجد بيانات"));
   const now=new Date(),monthStart=fmt(new Date(now.getFullYear(),now.getMonth(),1)),nextMonth=fmt(new Date(now.getFullYear(),now.getMonth()+1,1)),prevStart=fmt(new Date(now.getFullYear(),now.getMonth()-1,1)),yearAgoStart=fmt(new Date(now.getFullYear()-1,now.getMonth(),1));const curCount=subs.filter(s=>s.paid>=monthStart&&s.paid<nextMonth).length,lastMonthCount=subs.filter(s=>s.paid>=prevStart&&s.paid<monthStart).length,lastYearCount=subs.filter(s=>s.paid>=yearAgoStart&&s.paid<monthStart).length;const mr=$("monthly-receipts");mr.replaceChildren();mr.append(el("div",null,"إيصالات هذا الشهر: "+curCount),el("div",null,"إيصالات الشهر الماضي: "+lastMonthCount),el("div",null,"إيصالات نفس الشهر السنة الماضية: "+lastYearCount));if(curCount<lastMonthCount||curCount<lastYearCount)mr.append(el("div","er","تنبيه: عدد الإيصالات هذا الشهر أقل من إحدى المقارنتين"));
   const dl=$("players");dl.replaceChildren();
   [...new Set(subs.map(s=>s.name))].sort().forEach(n=>{const o=document.createElement("option");o.value=n;dl.append(o)});
@@ -421,7 +422,7 @@ async function drawPages(rows){
   const cols=[["#",60],["الاسم",460],["المواليد",150],["العضوية",170],["التليفون",200],["رقم الإيصال",180],["تاريخ الدفع",210],["بداية الاشتراك",170],["ينتهي",210],["المبلغ",140],["الحالة",229]];
   const first=Math.floor((H-M-250-HH-70)/RH),rest=Math.floor((H-M-110-HH-70)/RH);
   const groups=new Map();rows.forEach(s=>{const k=s.by||"غير محدد";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)});
-  const pages=[];for(const [year,group] of [...groups.entries()].sort((a,b)=>{if(a[0]==="غير محدد")return 1;if(b[0]==="غير محدد")return -1;return (+a[0])-(+b[0])})){let i=0;while(i<group.length){const n=pages.length?rest:first;pages.push({year,rows:group.slice(i,i+n)});i+=n}}pages.push({year:"الملخص",rows:[],summary:true});
+  const pages=[];for(const [year,group] of [...groups.entries()].sort((a,b)=>{if(a[0]==="غير محدد")return 1;if(b[0]==="غير محدد")return -1;return (+b[0])-(+a[0])})){let i=0;while(i<group.length){const n=pages.length?rest:first;pages.push({year,rows:group.slice(i,i+n)});i+=n}}pages.push({year:"الملخص",rows:[],summary:true});
   const total=rows.reduce((t,s)=>t+(+s.amount||AMOUNT),0),out=[];
   for(let p=0;p<pages.length;p++){
     const page=pages[p],pageRows=page.rows;
@@ -432,7 +433,7 @@ async function drawPages(rows){
       x.fillStyle="#111";x.textAlign="right";x.direction="rtl";x.font="bold 64px "+FONT;x.fillText("ملخص الاشتراكات",W-M,y+40);y+=150;
       const by=new Map();rows.forEach(r=>by.set(r.by||"غير محدد",(by.get(r.by||"غير محدد")||0)+1));const mem=new Map();rows.forEach(r=>{const k=String(r.mem||"").trim();if(k)mem.set(k,(mem.get(k)||0)+1)});
       x.font="bold 48px "+FONT;x.fillText("إجمالي الإيصالات: "+rows.length,W-M,y+40);y+=90;x.fillText("إجمالي المبالغ: "+total.toLocaleString("ar-EG")+" جنيه",W-M,y+40);y+=120;
-      x.font="36px "+FONT;for(const [yr,n] of [...by.entries()].sort((a,b)=>a[0]==="غير محدد"?1:b[0]==="غير محدد"?-1:+a[0]- +b[0])){x.fillText((yr==="غير محدد"?yr:"مواليد "+yr)+": "+n,W-M,y+30);y+=60}
+      x.font="36px "+FONT;for(const [yr,n] of [...by.entries()].sort((a,b)=>a[0]==="غير محدد"?1:b[0]==="غير محدد"?-1:+b[0]- +a[0])){x.fillText((yr==="غير محدد"?yr:"مواليد "+yr)+": "+n,W-M,y+30);y+=60}
       x.fillText("عضويات لها إيصالان: "+[...mem.values()].filter(n=>n===2).length,W-M,y+50);y+=70;x.fillText("عضويات لها ثلاثة إيصالات: "+[...mem.values()].filter(n=>n===3).length,W-M,y+50);
       x.fillStyle="#666";x.font="28px "+FONT;x.textAlign="center";x.fillText("صفحة "+(p+1)+" من "+pages.length,W/2,H-40);
       const summaryBlob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));out.push(new Uint8Array(await summaryBlob.arrayBuffer()));continue;
@@ -496,14 +497,14 @@ function xmlEsc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;
 $("excel").onclick=()=>{
   const rows=subs.slice().sort((a,b)=>{const ay=parseInt(AR_DIG(String(a.by||"")).replace(/\D/g,""),10)||0,by=parseInt(AR_DIG(String(b.by||"")).replace(/\D/g,""),10)||0;return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
   if(!rows.length){$("pdfmsg").textContent="لا توجد اشتراكات للتصدير";return}
-  const headers=["رقم","اسم اللاعب","سنة الميلاد","رقم العضوية","التليفون","رقم الإيصال","تاريخ الدفع","تاريخ الانتهاء","المبلغ","الحالة"];
+  const headers=["رقم","اسم اللاعب","سنة الميلاد","رقم العضوية","التليفون","رقم الإيصال","تاريخ الدفع","تاريخ الانتهاء","الحالة"];
   const cell=v=>"<Cell><Data ss:Type=\"String\">"+xmlEsc(v)+"</Data></Cell>";
-  const data=[headers,...rows.map((s,i)=>[i+1,s.name,s.by||"",s.mem||"",s.phone||"",s.rno||"",s.paid,s.end,(+s.amount||AMOUNT),membershipStage(s)])];
+  const data=[headers,...rows.map((s,i)=>[i+1,s.name,s.by||"",s.mem||"",s.phone||"",s.rno||"",s.paid,s.end,membershipStage(s)])];
   const xml="<?xml version=\"1.0\" encoding=\"UTF-8\"?><?mso-application progid=\"Excel.Sheet\"?><Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\" xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\"><Worksheet ss:Name=\"الاشتراكات\"><Table>"+data.map((r,ri)=>"<Row>"+r.map((v,ci)=>cell(v)).join("")+"</Row>").join("")+"</Table><WorksheetOptions xmlns=\"urn:schemas-microsoft-com:office:excel\"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane></WorksheetOptions></Worksheet></Workbook>";
   saveBlob(new Blob(["\uFEFF",xml],{type:"application/vnd.ms-excel;charset=utf-8"}),"subscriptions-"+fmt(new Date())+".xls");$("pdfmsg").textContent="تم تجهيز ملف Excel";
 };
 $("pdf").onclick=async()=>{
-  const rows=subs.slice().sort((a,b)=>{const ay=+a.by||9999,by=+b.by||9999;return ay-by||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
+  const rows=subs.slice().sort((a,b)=>{const ay=birthNum(a),by=birthNum(b);return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
   if(!rows.length){$("pdfmsg").textContent="لا توجد اشتراكات للطباعة";return}
   $("pdfmsg").textContent="جاري تجهيز الملف…";
   try{
