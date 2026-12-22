@@ -109,20 +109,23 @@ input:disabled{opacity:.7}
 <script>
 const $=id=>document.getElementById(id);
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
+const FIRST_SUBSCRIPTION_MONTH="2026-11";
 let subs=[];
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const currentMonth=()=>fmt(new Date()).slice(0,7);
+const latestSelectableMonth=()=>{const d=new Date();if(d.getDate()>=20){d.setDate(1);d.setMonth(d.getMonth()+1)}return fmt(d).slice(0,7)};
+function updateMonthBounds(){const input=$("list-month");input.min=FIRST_SUBSCRIPTION_MONTH;input.max=latestSelectableMonth();if(input.value&&input.value<FIRST_SUBSCRIPTION_MONTH)input.value=FIRST_SUBSCRIPTION_MONTH;else if(input.value&&input.value>input.max)input.value=input.max}
 const selectedMonth=()=>$("list-month").value||currentMonth();
 const selectedMonthRows=()=>subs.filter(s=>(s.start||s.paid||"").slice(0,7)===selectedMonth());
-$("list-month").value=currentMonth();
+updateMonthBounds();$("list-month").value=currentMonth();
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return fmt(d)}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-5",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-7",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -392,7 +395,9 @@ function render(){
   [...new Set(subs.map(s=>s.name))].sort().forEach(n=>{const o=document.createElement("option");o.value=n;dl.append(o)});
 }
 $("q").addEventListener("input",render);
-$("list-month").addEventListener("change",render);
+$("list-month").addEventListener("focus",updateMonthBounds);
+$("list-month").addEventListener("change",()=>{updateMonthBounds();render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateMonthBounds()});
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
   const k=b.dataset.copy,t=subs.filter(s=>status(s)===k).sort((a,b)=>a.end<b.end?-1:1).map(s=>s.name+" - "+s.end).join("\n");
   if(!t)return;
