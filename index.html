@@ -88,6 +88,7 @@ input:disabled{opacity:.7}
 </section>
 
 <section id="t-list" class="hide">
+  <div class="card"><label for="list-month">عرض اشتراكات شهر</label><input id="list-month" type="month"><div class="msg">الإيصالات تظهر حسب شهر بداية الاشتراك المكتوبة في الإيصال.</div></div>
   <div class="stats"><div><b id="n-ok">0</b><span class="mu">نشط</span></div><div><b id="n-soon">0</b><span class="mu">ينتهي قريباً</span></div><div><b id="n-exp">0</b><span class="mu">منتهي</span></div></div>
   <div class="card"><label>بحث</label><input id="q" placeholder="اسم أو رقم إيصال أو عضوية أو تليفون"></div>
   <div class="row" style="margin-bottom:12px"><button class="btn" id="pdf">⬇ تحميل الاشتراكات PDF</button><button class="btn s" id="excel">⬇ تحميل Excel</button><span class="msg" id="pdfmsg" style="margin:0"></span></div>
@@ -111,13 +112,17 @@ const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
 let subs=[];
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const currentMonth=()=>fmt(new Date()).slice(0,7);
+const selectedMonth=()=>$("list-month").value||currentMonth();
+const selectedMonthRows=()=>subs.filter(s=>(s.start||s.paid||"").slice(0,7)===selectedMonth());
+$("list-month").value=currentMonth();
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return fmt(d)}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-4",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-5",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -371,11 +376,12 @@ function item(s,del){
 const matches=s=>{const q=$("q").value.trim().toLowerCase();return !q||(s.name+" "+s.rno+" "+(s.by||"")+" "+(s.mem||"")+" "+(s.phone||"")).toLowerCase().includes(q)};
 function render(){
   const all=subs.slice().sort((a,b)=>birthNum(b)-birthNum(a)||(a.end<b.end?-1:a.end>b.end?1:0));
-  const c={ok:0,soon:0,exp:0};all.forEach(s=>c[status(s)]++);
+  const monthRows=all.filter(s=>(s.start||s.paid||"").slice(0,7)===selectedMonth());
+  const c={ok:0,soon:0,exp:0};monthRows.forEach(s=>c[status(s)]++);
   $("n-ok").textContent=c.ok;$("n-soon").textContent=c.soon;$("n-exp").textContent=c.exp;
   const L=$("list");L.replaceChildren();
-  const f=all.filter(matches);
-  if(!f.length)L.append(el("div","mu","لا توجد اشتراكات"));
+  const f=monthRows.filter(matches);
+  if(!f.length)L.append(el("div","mu","لا توجد اشتراكات في هذا الشهر"));
   f.forEach(s=>L.append(item(s,true)));
   const counts=new Map();subs.forEach(s=>{const k=String(s.mem||"").trim();if(k)counts.set(k,(counts.get(k)||0)+1)});
   const years=new Map();subs.forEach(s=>{const k=s.by||"غير محدد";years.set(k,(years.get(k)||0)+1)});
@@ -386,6 +392,7 @@ function render(){
   [...new Set(subs.map(s=>s.name))].sort().forEach(n=>{const o=document.createElement("option");o.value=n;dl.append(o)});
 }
 $("q").addEventListener("input",render);
+$("list-month").addEventListener("change",render);
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
   const k=b.dataset.copy,t=subs.filter(s=>status(s)===k).sort((a,b)=>a.end<b.end?-1:1).map(s=>s.name+" - "+s.end).join("\n");
   if(!t)return;
@@ -441,7 +448,7 @@ async function drawPages(rows){
       x.fillStyle="#111";x.textAlign="right";x.direction="rtl";x.font="bold 64px "+FONT;
       x.fillText("Football of EI Zohour Club - كرة قدم",W-M,y+40);
       x.font="34px "+FONT;x.fillStyle="#444";
-      x.fillText("تاريخ التقرير: "+fmt(new Date())+"   |   عدد الاشتراكات: "+rows.length+"   |   الإجمالي: "+total+" جنيه",W-M,y+120);
+      x.fillText("شهر الاشتراك: "+selectedMonth()+"   |   تاريخ التقرير: "+fmt(new Date())+"   |   عدد الاشتراكات: "+rows.length+"   |   الإجمالي: "+total+" جنيه",W-M,y+120);
       y+=190;
     }else y+=40;
     x.fillStyle="#333";x.textAlign="right";x.direction="rtl";x.font="bold 36px "+FONT;
@@ -495,21 +502,21 @@ function buildPdf(jpegs,w,h){
 }
 function xmlEsc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\'/g,"&apos;")}
 $("excel").onclick=()=>{
-  const rows=subs.slice().sort((a,b)=>{const ay=parseInt(AR_DIG(String(a.by||"")).replace(/\D/g,""),10)||0,by=parseInt(AR_DIG(String(b.by||"")).replace(/\D/g,""),10)||0;return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
+  const rows=selectedMonthRows().slice().sort((a,b)=>{const ay=parseInt(AR_DIG(String(a.by||"")).replace(/\D/g,""),10)||0,by=parseInt(AR_DIG(String(b.by||"")).replace(/\D/g,""),10)||0;return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
   if(!rows.length){$("pdfmsg").textContent="لا توجد اشتراكات للتصدير";return}
   const headers=["رقم","اسم اللاعب","سنة الميلاد","رقم العضوية","التليفون","رقم الإيصال","تاريخ الدفع","تاريخ الانتهاء","الحالة"];
   const cell=v=>"<Cell><Data ss:Type=\"String\">"+xmlEsc(v)+"</Data></Cell>";
   const data=[headers,...rows.map((s,i)=>[i+1,s.name,s.by||"",s.mem||"",s.phone||"",s.rno||"",s.paid,s.end,membershipStage(s)])];
   const xml="<?xml version=\"1.0\" encoding=\"UTF-8\"?><?mso-application progid=\"Excel.Sheet\"?><Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\" xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\"><Worksheet ss:Name=\"الاشتراكات\"><Table>"+data.map((r,ri)=>"<Row>"+r.map((v,ci)=>cell(v)).join("")+"</Row>").join("")+"</Table><WorksheetOptions xmlns=\"urn:schemas-microsoft-com:office:excel\"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane></WorksheetOptions></Worksheet></Workbook>";
-  saveBlob(new Blob(["\uFEFF",xml],{type:"application/vnd.ms-excel;charset=utf-8"}),"subscriptions-"+fmt(new Date())+".xls");$("pdfmsg").textContent="تم تجهيز ملف Excel";
+  saveBlob(new Blob(["\uFEFF",xml],{type:"application/vnd.ms-excel;charset=utf-8"}),"Zohour-"+selectedMonth()+".xls");$("pdfmsg").textContent="تم تجهيز ملف Excel لشهر "+selectedMonth();
 };
 $("pdf").onclick=async()=>{
-  const rows=subs.slice().sort((a,b)=>{const ay=birthNum(a),by=birthNum(b);return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
+  const rows=selectedMonthRows().slice().sort((a,b)=>{const ay=birthNum(a),by=birthNum(b);return by-ay||(a.end<b.end?-1:a.end>b.end?1:0)}).filter(matches);
   if(!rows.length){$("pdfmsg").textContent="لا توجد اشتراكات للطباعة";return}
   $("pdfmsg").textContent="جاري تجهيز الملف…";
   try{
-    const {jpegs,W,H}=await drawPages(rows),blob=buildPdf(jpegs,W,H),name="subscriptions-"+fmt(new Date())+".pdf";
-    saveBlob(blob,name);$("pdfmsg").textContent="تم تجهيز الملف";
+    const {jpegs,W,H}=await drawPages(rows),blob=buildPdf(jpegs,W,H),name="Zohour-"+selectedMonth()+".pdf";
+    saveBlob(blob,name);$("pdfmsg").textContent="تم تجهيز ملف PDF لشهر "+selectedMonth();
   }catch(e){$("pdfmsg").textContent="تعذر إنشاء الملف"}
 };
 
