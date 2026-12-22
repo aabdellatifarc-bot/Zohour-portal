@@ -139,9 +139,29 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
-async function loadSupabase(src){return new Promise((resolve,reject)=>{const script=document.createElement("script"),timer=setTimeout(()=>{script.remove();reject(new Error("انتهت مهلة تحميل المكتبة"))},8000);script.src=src;script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error("تعذر تحميل المكتبة"))};document.head.appendChild(script)})}
-if(!window.supabase){$("loginMsg").textContent="جاري تحميل خدمة تسجيل الدخول…";try{await loadSupabase("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2")}catch(e){try{await loadSupabase("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js")}catch(e){}}}
-if(!window.supabase){$("loginMsg").textContent="تعذر تحميل تسجيل الدخول. اتأكد من الإنترنت ثم أعد تحميل الصفحة.";return}
+const SB_URL="https://zbplekfckrbuapjktgpn.supabase.co",SB_KEY="sb_publishable_hpi--E4DnIH21dKXq5ZJVQ_P4qQMqlD",AUTH_STORE="sb-zbplekfckrbuapjktgpn-auth-token";
+function createPortalClient(){
+  let session=null;try{const saved=JSON.parse(localStorage.getItem(AUTH_STORE)||"null");session=saved?.currentSession||saved}catch{}
+  const listeners=new Set();
+  const announce=(event)=>listeners.forEach(fn=>{try{fn(event,session)}catch{}});
+  async function request(path,{method="GET",body,auth=true,prefer}={}){
+    const headers={apikey:SB_KEY,"Content-Type":"application/json"};if(auth&&session?.access_token)headers.Authorization="Bearer "+session.access_token;else if(auth)headers.Authorization="Bearer "+SB_KEY;if(prefer)headers.Prefer=prefer;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{const response=await fetch(SB_URL+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}if(!response.ok){const err=new Error(data?.message||data?.msg||data?.error_description||"HTTP "+response.status);err.status=response.status;err.code=data?.code;throw err}return data}catch(e){if(e.name==="AbortError")throw new Error("انتهت مهلة الاتصال بخدمة النادي. تحقق من الإنترنت وحاول مجددًا.");throw e}finally{clearTimeout(timer)}
+  }
+  function saveSession(next){session=next;if(!session.expires_at)session.expires_at=Math.floor(Date.now()/1000)+(session.expires_in||3600);localStorage.setItem(AUTH_STORE,JSON.stringify(session));return session}
+  async function refresh(){if(!session?.refresh_token)return null;try{return saveSession(await request("/auth/v1/token?grant_type=refresh_token",{method:"POST",auth:false,body:{refresh_token:session.refresh_token}}))}catch{session=null;localStorage.removeItem(AUTH_STORE);return null}}
+  async function validSession(){if(session?.expires_at&&session.expires_at<Date.now()/1000+30)await refresh();return session}
+  const auth={
+    async getSession(){return {data:{session:await validSession()},error:null}},
+    async signInWithPassword({email,password}){try{saveSession(await request("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:{email,password}}));announce("SIGNED_IN");return {data:{user:session.user,session},error:null}}catch(error){return {data:{user:null,session:null},error}}},
+    async signOut(){try{if(session?.access_token)await request("/auth/v1/logout",{method:"POST"})}catch{}session=null;localStorage.removeItem(AUTH_STORE);announce("SIGNED_OUT");return {error:null}},
+    onAuthStateChange(callback){listeners.add(callback);setTimeout(()=>callback("INITIAL_SESSION",session),0);return {data:{subscription:{unsubscribe:()=>listeners.delete(callback)}}}}
+  };
+  function from(table){let method="GET",body,params=new URLSearchParams(),prefer;const builder={select(columns="*"){params.set("select",columns);return builder},order(column,{ascending=true}={}){params.set("order",column+"."+(ascending?"asc":"desc"));return builder},upsert(rows,{onConflict}={}){method="POST";body=rows;if(onConflict)params.set("on_conflict",onConflict);prefer="resolution=merge-duplicates,return=minimal";return builder},delete(){method="DELETE";prefer="return=minimal";return builder},eq(column,value){params.set(column,"eq."+value);return builder},then(resolve,reject){const suffix=params.toString()?"?"+params.toString():"";return request("/rest/v1/"+encodeURIComponent(table)+suffix,{method,body,prefer}).then(data=>resolve({data,error:null}),error=>resolve({data:null,error}))}};return builder}
+  return {auth,from};
+}
+const sb=createPortalClient();
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
 let subs=[];
 const pad=n=>String(n).padStart(2,"0");
@@ -164,7 +184,7 @@ const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-11",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-12",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -176,8 +196,6 @@ function showUpdateNotice(){
 try{const previous=localStorage.getItem(BUILD_KEY);if(previous&&previous!==PORTAL_BUILD&&navigator.serviceWorker?.controller)showUpdateNotice();localStorage.setItem(BUILD_KEY,PORTAL_BUILD)}catch(e){}
 
 /* ---------- shared Supabase storage ---------- */
-const SB_URL="https://zbplekfckrbuapjktgpn.supabase.co",SB_KEY="sb_publishable_hpi--E4DnIH21dKXq5ZJVQ_P4qQMqlD";
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let serverIds=new Set(),remoteBusy=false;
 const fromRow=r=>({id:String(r.id),name:r.name||"",rno:r.receipt_no||"",amount:+r.amount||AMOUNT,by:r.birth_year||"",mem:r.membership_no||"",phone:r.phone||"",paid:r.paid_on,start:r.starts_on||r.paid_on,months:+r.months||1,end:r.ends_on,sport:r.sport||SPORT,created:+r.created_at||Date.now()});
 const toRow=s=>({id:String(s.id),name:String(s.name),receipt_no:String(s.rno||""),amount:+s.amount||AMOUNT,birth_year:String(s.by||""),membership_no:String(s.mem||""),phone:String(s.phone||""),paid_on:s.paid,starts_on:s.start||s.paid,ends_on:s.end,months:+s.months||1,sport:s.sport||SPORT,created_at:+s.created||Date.now()});
