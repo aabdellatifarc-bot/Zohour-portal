@@ -116,6 +116,16 @@ function addM(s,m){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.ge
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const PORTAL_BUILD="2026-12-22-2",BUILD_KEY="zohour_portal_build";
+function showUpdateNotice(){
+  if(document.getElementById("portalUpdateNotice"))return;
+  const box=document.createElement("div");box.id="portalUpdateNotice";
+  Object.assign(box.style,{position:"fixed",zIndex:"99999",top:"12px",left:"12px",right:"12px",maxWidth:"620px",margin:"auto",padding:"12px 14px",background:"#173b79",color:"white",borderRadius:"12px",boxShadow:"0 4px 18px #0004",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",fontFamily:"inherit"});
+  const msg=document.createElement("span");msg.textContent="تم تحديث البوابة. حدّث الصفحة لتحميل النسخة الجديدة.";
+  const btn=document.createElement("button");btn.type="button";btn.textContent="تحديث الآن";Object.assign(btn.style,{border:0,borderRadius:"8px",padding:"8px 12px",background:"white",color:"#173b79",fontWeight:"700",whiteSpace:"nowrap",cursor:"pointer"});btn.onclick=()=>location.reload();
+  box.append(msg,btn);document.body.append(box);
+}
+try{const previous=localStorage.getItem(BUILD_KEY);if(previous&&previous!==PORTAL_BUILD&&navigator.serviceWorker?.controller)showUpdateNotice();localStorage.setItem(BUILD_KEY,PORTAL_BUILD)}catch(e){}
 
 /* ---------- shared Supabase storage ---------- */
 const SB_URL="https://zbplekfckrbuapjktgpn.supabase.co",SB_KEY="sb_publishable_hpi--E4DnIH21dKXq5ZJVQ_P4qQMqlD";
@@ -503,7 +513,16 @@ $("pdf").onclick=async()=>{
 };
 
 load();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.update().catch(()=>{});
+    reg.addEventListener("updatefound",()=>{
+      const worker=reg.installing;if(!worker)return;
+      worker.addEventListener("statechange",()=>{if(worker.state==="installed"&&hadController)showUpdateNotice()});
+    });
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
