@@ -136,11 +136,11 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
 <section id="t-stats" class="hide"><div class="stats"><div><b id="stat-count">0</b><span class="mu">إجمالي الاشتراكات</span></div><div><b id="stat-money">0</b><span class="mu">إجمالي الإيصالات · جنيه</span></div><div><b id="stat-double">0</b><span class="mu">عضويات ثنائية</span></div><div><b id="stat-triple">0</b><span class="mu">عضويات ثلاثية</span></div></div><div class="card"><h3 style="margin:0 0 8px">الاشتراكات حسب سنة الميلاد</h3><div id="birthstats"></div></div></section>
 <div class="row" style="justify-content:flex-end"><span id="whoami" class="mu"></span><button id="logout" class="btn s">تسجيل الخروج</button></div><p class="msg" id="store"></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id);
-if(!window.supabase){$("loginMsg").textContent="جاري تحميل خدمة تسجيل الدخول…";try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js";script.onload=resolve;script.onerror=()=>reject(new Error("تعذر تحميل المكتبة"));document.head.appendChild(script)})}catch(e){}}
+async function loadSupabase(src){return new Promise((resolve,reject)=>{const script=document.createElement("script"),timer=setTimeout(()=>{script.remove();reject(new Error("انتهت مهلة تحميل المكتبة"))},8000);script.src=src;script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error("تعذر تحميل المكتبة"))};document.head.appendChild(script)})}
+if(!window.supabase){$("loginMsg").textContent="جاري تحميل خدمة تسجيل الدخول…";try{await loadSupabase("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2")}catch(e){try{await loadSupabase("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js")}catch(e){}}}
 if(!window.supabase){$("loginMsg").textContent="تعذر تحميل تسجيل الدخول. اتأكد من الإنترنت ثم أعد تحميل الصفحة.";return}
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
 let subs=[];
@@ -164,7 +164,7 @@ const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-10",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-11",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -185,7 +185,7 @@ async function remoteLoad(){const {data,error}=await sb.from("subscriptions").se
 async function load(){const {data:{session}}=await sb.auth.getSession();if(!session){$("loginMain").classList.remove("hide");$("portalMain").classList.add("hide");return}try{await remoteLoad();$("loginMain").classList.add("hide");$("portalMain").classList.remove("hide");$("whoami").textContent=session.user.email||"دخول مشترك";render()}catch(e){$("loginMain").classList.remove("hide");$("portalMain").classList.add("hide");$("loginMsg").textContent="تعذر تحميل قاعدة البيانات: "+(e.message||"")}}
 async function persist(){try{if(subs.length){const {error}=await sb.from("subscriptions").upsert(subs.map(toRow),{onConflict:"id"});if(error)throw error}serverIds=new Set(subs.map(x=>x.id));return true}catch(e){$("store").textContent="تعذر الحفظ في قاعدة البيانات: "+(e.message||"");return false}}
 async function deleteRemote(id){const {error}=await sb.from("subscriptions").delete().eq("id",String(id));if(error)throw error;serverIds.delete(String(id))}
-$("loginBtn").onclick=async()=>{const email=$("loginEmail").value.trim(),password=$("loginPassword").value;$("loginMsg").textContent="جاري تسجيل الدخول…";const {error}=await sb.auth.signInWithPassword({email,password});if(error){$("loginMsg").textContent="تعذر الدخول: "+error.message;return}$("loginPassword").value="";await load()};
+$("loginBtn").onclick=async()=>{const email=$("loginEmail").value.trim(),password=$("loginPassword").value,button=$("loginBtn");if(!email||!password){$("loginMsg").textContent="اكتب البريد الإلكتروني وكلمة المرور.";return}button.disabled=true;$("loginMsg").textContent="جاري تسجيل الدخول…";try{const result=await Promise.race([sb.auth.signInWithPassword({email,password}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("الاتصال بخدمة الدخول استغرق وقتًا طويلًا. تحقق من الإنترنت وحاول مجددًا.")),12000))]);if(result.error){$("loginMsg").textContent="تعذر الدخول: "+result.error.message;return}$("loginPassword").value="";await load()}catch(e){$("loginMsg").textContent="تعذر الدخول: "+(e.message||"تحقق من الاتصال وحاول مجددًا.")}finally{button.disabled=false}};
 $("logout").onclick=async()=>{await sb.auth.signOut();subs=[];render();await load()};
 sb.auth.onAuthStateChange((_event,session)=>{if(!session){$("portalMain").classList.add("hide");$("loginMain").classList.remove("hide")}else{load()}});
 window.addEventListener("focus",()=>{sb.auth.getSession().then(({data})=>{if(data.session)remoteLoad().catch(e=>$("store").textContent=e.message)})});
