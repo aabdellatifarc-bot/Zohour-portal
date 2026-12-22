@@ -138,7 +138,10 @@ input[type="date"]{direction:ltr;text-align:left;min-width:0;max-width:100%;disp
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(async()=>{
 const $=id=>document.getElementById(id);
+if(!window.supabase){$("loginMsg").textContent="جاري تحميل خدمة تسجيل الدخول…";try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js";script.onload=resolve;script.onerror=()=>reject(new Error("تعذر تحميل المكتبة"));document.head.appendChild(script)})}catch(e){}}
+if(!window.supabase){$("loginMsg").textContent="تعذر تحميل تسجيل الدخول. اتأكد من الإنترنت ثم أعد تحميل الصفحة.";return}
 const MONTHS=1,SPORT="كرة قدم",AMOUNT=900,KEY="club_subs_v1";
 let subs=[];
 const pad=n=>String(n).padStart(2,"0");
@@ -161,7 +164,7 @@ const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-9",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-10",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -570,6 +573,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
     });
   }).catch(()=>{});
 }
+})();
 </script>
 </body>
 </html>
