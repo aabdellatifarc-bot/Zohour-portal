@@ -117,7 +117,7 @@ const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()
 const daysLeft=e=>Math.round((parse(e)-today())/864e5);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const birthNum=s=>parseInt(AR_DIG(String(s?.by||"")).replace(/\D/g,""),10)||0;
-const PORTAL_BUILD="2026-12-22-3",BUILD_KEY="zohour_portal_build";
+const PORTAL_BUILD="2026-12-22-4",BUILD_KEY="zohour_portal_build";
 function showUpdateNotice(){
   if(document.getElementById("portalUpdateNotice"))return;
   const box=document.createElement("div");box.id="portalUpdateNotice";
@@ -419,7 +419,7 @@ $("imp").onchange=async e=>{
 const FONT='"Segoe UI",Tahoma,Arial,sans-serif';
 async function drawPages(rows){
   const W=2339,H=1654,M=80,RH=54,HH=64;
-  const cols=[["#",60],["الاسم",460],["المواليد",150],["العضوية",170],["التليفون",200],["رقم الإيصال",180],["تاريخ الدفع",210],["بداية الاشتراك",170],["ينتهي",210],["المبلغ",140],["الحالة",229]];
+  const cols=[["#",60],["الاسم",500],["المواليد",160],["العضوية",180],["التليفون",210],["رقم الإيصال",190],["تاريخ الدفع",220],["بداية الاشتراك",180],["ينتهي",220],["الحالة",269]];
   const first=Math.floor((H-M-250-HH-70)/RH),rest=Math.floor((H-M-110-HH-70)/RH);
   const groups=new Map();rows.forEach(s=>{const k=s.by||"غير محدد";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)});
   const pages=[];for(const [year,group] of [...groups.entries()].sort((a,b)=>{if(a[0]==="غير محدد")return 1;if(b[0]==="غير محدد")return -1;return (+b[0])-(+a[0])})){let i=0;while(i<group.length){const n=pages.length?rest:first;pages.push({year,rows:group.slice(i,i+n)});i+=n}}pages.push({year:"الملخص",rows:[],summary:true});
@@ -464,7 +464,7 @@ async function drawPages(rows){
     const before=pages.slice(0,p).reduce((t,a)=>t+a.rows.length,0);
     pageRows.forEach((s,k)=>{
       const st=status(s),sc={ok:"#1a7f37",soon:"#9a6700",exp:"#cf222e"}[st];
-      drawRow([before+k+1,s.name,s.by||"-",s.mem||"-",s.phone||"-",s.rno||"-",s.paid,s.start||s.paid,s.end,(+s.amount||AMOUNT),membershipStage(s)],y,false,k%2===1,sc);y+=RH;
+      drawRow([before+k+1,s.name,s.by||"-",s.mem||"-",s.phone||"-",s.rno||"-",s.paid,s.start||s.paid,s.end,membershipStage(s)],y,false,k%2===1,sc);y+=RH;
     });
     x.fillStyle="#666";x.font="28px "+FONT;x.direction="rtl";x.textAlign="center";
     x.fillText("صفحة "+(p+1)+" من "+pages.length,W/2,H-40);
